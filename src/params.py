@@ -43,7 +43,7 @@ EXPENSE_RATE = 0.001       # of reserves, per year
 
 # Dynamic lapse as a function of (served rate - competitor rate),
 # mid-range of the ACPR 2013 corridor (QIS ONC, public)
-DYNAMIC_LAPSE = {"alpha": -0.05, "beta": -0.01, "gamma": 0.01, "delta": 0.03,
+DYNAMIC_LAPSE = {"alpha": -0.05, "beta": -0.01, "gamma": 0.0, "delta": 0.03,
                  "rc_max": 0.30, "rc_min": -0.05}
 
 # --- Simplified SCR market, Delegated Regulation (EU) 2015/35 ---
