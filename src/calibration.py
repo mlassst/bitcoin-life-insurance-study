@@ -9,8 +9,15 @@ def calibrate_vasicek(rates, dt):
     with phi = exp(-a dt), c = b (1 - phi), Var(eps) = sigma^2 (1 - phi^2) / (2a).
     """
     rates = np.asarray(rates)
-    # TODO(Martin): OLS of rates[1:] on rates[:-1], then invert the three relations above.
-    raise NotImplementedError
+    x, y = rates[:-1], rates[1:]
+    phi, c = np.polyfit(x, y, 1)
+    if not 0 < phi < 1:
+        raise ValueError(f"AR(1) coefficient {phi:.4f} gives no mean reversion")
+    resid = y - (c + phi * x)
+    a = -np.log(phi) / dt
+    b = c / (1 - phi)
+    sigma = np.std(resid, ddof=2) * np.sqrt(2 * a / (1 - phi**2))
+    return {"a": a, "b": b, "sigma": sigma}
 
 
 def calibrate_gbm(log_returns, dt):
