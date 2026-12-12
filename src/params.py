@@ -1,26 +1,33 @@
-# All assumptions in one place. Values marked "placeholder" are replaced
-# by calibration on public data in the notebook (step 4).
+# All assumptions in one place.
 
 SEED = 2026
 N_SCENARIOS = 2000
 HORIZON_YEARS = 30
 STEPS_PER_YEAR = 12  # fine grid for the rate integral; ALM reads annual points
 
-# Vasicek short rate: dr = a (b - r) dt + sigma dW   (placeholder)
-VASICEK = {"r0": 0.025, "a": 0.15, "b": 0.025, "sigma": 0.009}
+# Calibrated in notebooks/analysis.ipynb (section 2), rounded. Data: see data/README.md.
 
-# Equity index, geometric Brownian motion (placeholder)
-EQUITY = {"mu": 0.06, "sigma": 0.18}
+# Vasicek short rate: dr = a (b - r) dt + sigma dW
+# a, sigma: AR(1) on 3-month Euribor 1999-2026. r0, b: fit to the EIOPA EUR curve of 30/11/2026.
+VASICEK = {"r0": 0.0307, "a": 0.056, "b": 0.0360, "sigma": 0.0052}
 
-# BTC, Merton jump diffusion (placeholder)
-# Jumps: Poisson(lam) per year, log-jump size ~ N(jump_mean, jump_std)
-BTC = {"mu": 0.20, "sigma": 0.55, "lam": 1.0, "jump_mean": -0.20, "jump_std": 0.25}
+# Equity: GBM on the EURO STOXX 50 1999-2026.
+# sigma corrected for monthly averaging; mu = price drift + assumed 3% dividend yield.
+DIVIDEND_YIELD = 0.03
+EQUITY = {"mu": 0.073, "sigma": 0.196}
 
-# Correlation of Brownian shocks, order: rate, equity, btc (placeholder)
+# BTC in EUR: Merton jump diffusion, maximum likelihood on monthly returns 2015-2026.
+# Jumps: Poisson(lam) per year, log-jump size ~ N(jump_mean, jump_std).
+# mu is an assumption, not an estimate: the historical mean (about 66%/year) has a
+# standard error near 20% and cannot be extrapolated over 30 years. Baseline: same
+# expected return as equities.
+BTC = {"mu": 0.073, "sigma": 0.64, "lam": 2.08, "jump_mean": -0.066, "jump_std": 0.102}
+
+# Correlation of shocks (rate changes, equity, BTC), monthly 2015-2026
 CORRELATION = [
-    [1.00, 0.10, 0.05],
-    [0.10, 1.00, 0.30],
-    [0.05, 0.30, 1.00],
+    [1.00, 0.00, -0.05],
+    [0.00, 1.00, 0.15],
+    [-0.05, 0.15, 1.00],
 ]
 
 # --- Fictional insurer, amounts in EUR millions ---
@@ -55,4 +62,5 @@ EQUITY_TYPE1_SHOCK = 0.39      # symmetric adjustment set to 0
 EQUITY_TYPE_CORR = 0.75        # type 1 / type 2 within the equity module
 RATE_EQUITY_CORR = {"up": 0.0, "down": 0.5}
 # BTC shock hypotheses; "var995" is filled from historical data
-BTC_SHOCKS = {"type2": 0.49, "var995": 0.80, "full": 1.0}
+# var995: 0.5% quantile of overlapping 12-month BTC/EUR returns, 2015-2026
+BTC_SHOCKS = {"type2": 0.49, "var995": 0.69, "full": 1.0}
