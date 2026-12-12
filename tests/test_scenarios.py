@@ -19,7 +19,7 @@ def test_correlation_is_reproduced():
 
 def test_vasicek_mean_reverts_to_b():
     rng = np.random.default_rng(1)
-    v = dict(params.VASICEK, r0=0.08)
+    v = {"r0": 0.08, "a": 0.3, "b": 0.025, "sigma": 0.01}
     r = scenarios.vasicek_paths(rng.standard_normal((N, 600)), dt=1 / 12, **v)
     assert abs(r[:, -1].mean() - v["b"]) < 0.002
 

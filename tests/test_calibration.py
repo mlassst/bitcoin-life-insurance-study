@@ -29,3 +29,20 @@ def test_vasicek_calibration_recovers_parameters():
     assert fit["a"] == pytest.approx(0.3, rel=0.25)
     assert fit["b"] == pytest.approx(0.03, abs=0.005)
     assert fit["sigma"] == pytest.approx(0.01, rel=0.05)
+
+
+def test_curve_fit_reproduces_a_vasicek_curve():
+    import pandas as pd
+    tau = np.arange(1, 31)
+    curve = pd.Series(np.expm1(-np.log(scenarios.vasicek_zcb(0.02, tau, 0.1, 0.035, 0.008)) / tau), index=tau)
+    fit = calibration.fit_vasicek_to_curve(curve, 0.1, 0.008)
+    assert fit["r0"] == pytest.approx(0.02, abs=1e-6)
+    assert fit["b"] == pytest.approx(0.035, abs=1e-6)
+
+
+def test_averaging_correction_on_simulated_prices():
+    rng = np.random.default_rng(3)
+    daily = np.exp(np.cumsum(rng.normal(0, 0.2 / np.sqrt(252), 21 * 6000)))
+    monthly_avg = daily.reshape(-1, 21).mean(axis=1)
+    sigma_avg = calibration.calibrate_gbm(np.diff(np.log(monthly_avg)), 1 / 12)["sigma"]
+    assert calibration.sigma_from_averaged_prices(sigma_avg) == pytest.approx(0.2, rel=0.03)

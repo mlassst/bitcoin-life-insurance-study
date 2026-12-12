@@ -51,3 +51,24 @@ def calibrate_merton(log_returns, dt):
 def correlation_matrix(*series):
     """Pearson correlation of aligned shock series, e.g. rate residuals and log returns."""
     return np.corrcoef(np.vstack(series))
+
+
+def fit_vasicek_to_curve(curve, a, sigma, maturities=range(1, 31)):
+    """Choose (r0, b) so that Vasicek zero-coupon yields match a spot curve (annual compounding)."""
+    from src.scenarios import vasicek_zcb
+
+    tau = np.array(list(maturities), dtype=float)
+    target = np.log1p(curve.loc[list(maturities)].values)  # continuous rates
+
+    def error(x):
+        model = -np.log(vasicek_zcb(x[0], tau, a, x[1], sigma)) / tau
+        return model - target
+
+    res = optimize.least_squares(error, x0=[target[0], target[-1]])
+    return {"r0": res.x[0], "b": res.x[1], "max_error": np.max(np.abs(error(res.x)))}
+
+
+def sigma_from_averaged_prices(sigma_avg):
+    # For a Brownian motion, differences of consecutive period averages have
+    # variance (2/3) sigma^2 dt, so a volatility estimated on averages is too low.
+    return sigma_avg * np.sqrt(1.5)
